@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白堊之花：騎士團的煉金委託</title><link rel="stylesheet" href="/static/style.css?v=2"></head>
+<body>
+<section id="entry" class="entry" aria-label="登入畫面">
+<div class="entry-art" aria-hidden="true"><div class="entry-grid"></div><div class="entry-crest">✦</div><div id="entry-pet" class="entry-pet"></div><div class="entry-caption">白堊之子 · 西風騎士團首席煉金術士</div></div>
+<div class="entry-card" id="login-card">
+<div class="entry-kicker"><span>✦</span> MONDSTADT / ALCHEMY CHRONICLE</div>
+<p class="entry-chapter">序章 · 一封來自騎士團的委託</p>
+<h1 class="entry-title">白堊之花<span>騎士團的煉金委託</span></h1>
+<p class="entry-lead">在晨光初現的蒙德城，一份尚未完成的研究委託正等著新的實驗助手。</p>
+<form id="login-form" class="login-form">
+<label for="player-name">助手登記簿 <span>ASSISTANT NAME</span></label>
+<input id="player-name" type="text" maxlength="18" placeholder="請輸入你的名字" autocomplete="nickname" required>
+<p class="entry-error" id="login-error" role="status"></p>
+<button type="submit" id="login-start" class="primary full">✦　登入 · 開始故事</button>
+<button type="button" id="login-resume" class="secondary full" hidden>繼續上次委託</button>
+</form>
+<p class="save-notice">這是本機遊戲暱稱與存檔，不需要密碼或真實帳號。</p>
+</div>
+<div class="entry-card story-card" id="story-card" hidden>
+<div class="entry-kicker"><span>✦</span> PROLOGUE · <span id="story-count">01 / 04</span></div>
+<div class="story-progress" id="story-progress" aria-label="故事進度"><i></i><i></i><i></i><i></i></div>
+<p id="story-place" class="entry-chapter"></p><h2 id="story-title"></h2>
+<div class="story-speech" aria-live="polite"><div id="story-speaker"></div><p id="story-text"></p><p id="story-detail"></p></div>
+<div class="story-controls"><button class="quiet" id="story-prev">上一步</button><button id="story-next" class="primary">繼續 →</button></div>
+<button id="story-skip" class="quiet skip-story">跳到操作說明</button>
+</div>
+<div class="entry-footer">非官方同人 AI 課程實作 · 虛構研究資料 · 無付費 API</div>
+</section>
+<div id="game-shell" hidden>
+<header class="top"><div class="brand"><span class="crest" aria-hidden="true">✦</span><div><div class="eyebrow">西風騎士團 · ALBEDO'S LABORATORY</div><h1>白堊之花<span>：騎士團的煉金委託</span></h1></div></div><div class="head-actions"><span id="player-badge" class="badge"></span><button id="return-entry" class="quiet">回到登入</button><span class="badge"><i></i> Random Forest</span><button id="about" class="quiet">AI 模型報告</button><button id="reset" class="quiet">重新開始</button></div></header>
+<main>
+<section class="mission"><div><span class="eyebrow gold">委託 NO. 01</span><h2>尋回研究數據，完成煉金藥劑。</h2><p id="objective">探索實驗室，找出密碼盒的三個線索。</p></div><ol class="steps"><li id="step-clues"><b>01</b>探索</li><li id="step-box"><b>02</b>解謎</li><li id="step-brew"><b>03</b>實驗</li><li id="step-end"><b>04</b>提交</li></ol></section>
+<section class="guide" id="guide" aria-live="polite"><div class="guide-icon" aria-hidden="true">✦</div><div class="guide-text"><b id="guide-title">新手導航 · 第一步</b><p id="guide-text">先點擊實驗室中的物件，找到線索。</p></div><button id="guide-action" class="secondary">帶我前往 →</button></section>
+<div class="main-grid">
+<section class="room-card"><div class="card-head"><span><b>✦</b> 阿貝多的實驗室</span><span class="subtle">蒙德城 · 點擊探索</span></div>
+<div class="scene" id="scene" aria-label="像素風煉金實驗室">
+<div class="room-light"></div>
+<div id="npc" class="npc"><div class="npc-shadow"></div><canvas id="pet" width="192" height="208" aria-label="12 月 20 日原版像素阿貝多"></canvas><button id="talk" class="npc-talk" aria-label="與阿貝多對話">阿貝多 <span>⋯</span></button></div>
+<button class="hotspot" id="shelf" style="--x:17%;--y:35%;" data-object="shelf"><span>◆</span> 藥瓶架</button>
+<button class="hotspot" id="stars" style="--x:77%;--y:18%;" data-object="stars"><span>✦</span> 星圖</button>
+<button class="hotspot" id="notes" style="--x:80%;--y:51%;" data-object="notes"><span>▤</span> 研究桌</button>
+<button class="hotspot" id="box" style="--x:13%;--y:83%;" data-object="box"><span>▣</span> 可莉的盒子</button>
+<button class="hotspot" id="bench" style="--x:83%;--y:83%;" data-object="bench"><span>◈</span> 煉金台</button>
+<div class="room-label">MONDSTADT / ALCHÉMIE</div></div>
+<div class="room-foot"><span><kbd>左鍵</kbd> 點物件 / 和阿貝多交談</span><span id="spriteState">待機</span></div></section>
+<aside class="status-card"><div class="card-head">助手手帳 <span class="subtle">FIELD NOTES</span></div><div class="status-body">
+<div class="relationship"><span class="small-label">阿貝多好感度</span><strong id="affinity">0<span> / 100</span></strong><div class="meter"><div id="affinityBar"></div></div><p id="trust">初次協作</p></div>
+<div class="clue-head"><h3>研究線索</h3><span id="clueCount">0 / 3</span></div>
+<ul class="clues"><li id="clue-stars"><b>✦</b><span>星圖<small>未發現</small></span><strong>?</strong></li><li id="clue-shelf"><b>◆</b><span>藥瓶架<small>未發現</small></span><strong>?</strong></li><li id="clue-notes"><b>▤</b><span>研究桌<small>未發現</small></span><strong>?</strong></li></ul>
+<div class="quest-note" id="questNote">可莉留下了便條：「密碼要按照星星、藍瓶、金冊的順序喔！」</div>
+</div></aside></div>
+<div class="bottom-grid">
+<section class="interaction panel" id="interaction"><div class="card-head"><span>對話 / 探索</span><span class="subtle" id="dialogTag">序章</span></div><div id="dialog" class="dialog" aria-live="polite"></div></section>
+<section class="panel experiment" id="experiment"><div class="card-head"><span>煉金實驗</span><span class="subtle" id="modelStatus">連線中</span></div>
+<div class="experiment-body"><div id="lock-banner" class="lock-banner">🔒 先破解密碼盒，之後才能進行實驗。</div>
+<fieldset id="inputs" disabled>
+<label for="temperature"><span>溫度 <small>°C（虛構單位）</small></span><output id="temperatureVal">55</output></label><input type="range" id="temperature" min="40" max="100" value="55">
+<label for="concentration"><span>元素力濃度 <small>%</small></span><output id="concentrationVal">40</output></label><input type="range" id="concentration" min="10" max="90" value="40">
+<label for="stirs"><span>攪拌次數 <small>次</small></span><output id="stirsVal">12</output></label><input type="range" id="stirs" min="2" max="30" value="12">
+<button id="brew" class="primary full">✦　開始實驗</button></fieldset>
+<div id="prediction" class="prediction" aria-live="polite">模型將輸出藥劑品質及三類預測機率。</div>
+<button id="submit" class="secondary full" disabled>向騎士團提交最近一次成果</button></div>
+</section></div>
+<section class="panel log-panel"><div class="card-head"><span>實驗紀錄</span><button class="quiet" id="download" disabled>下載 CSV</button></div><div class="table-wrap"><table><thead><tr><th>NO.</th><th>溫度</th><th>元素力</th><th>攪拌</th><th>預測品質</th><th>模型信心</th></tr></thead><tbody id="records"><tr><td colspan="6">尚未進行實驗。</td></tr></tbody></table></div></section>
+<footer>非官方同人 AI 課程實作 · 角色與世界觀屬原權利人 · 虛構實驗資料，非真實化學或醫療配方。<span>無付費 API · 本機儲存遊戲進度</span></footer>
+</main>
+</div>
+<dialog id="modal"><div class="modal-head"><h2 id="modal-title">模型報告</h2><button id="close-modal" class="quiet" aria-label="關閉">✕</button></div><div id="modal-content"></div></dialog>
+<script src="/static/game.js?v=2" defer></script></body></html>
