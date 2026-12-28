@@ -1,0 +1,88 @@
+{
+  "algorithm": "RandomForestClassifier",
+  "dataset": "synthetic fictional potion experiments; not empirical chemistry",
+  "seed": 42,
+  "features": [
+    "temperature",
+    "concentration",
+    "stirs"
+  ],
+  "classes": [
+    "unstable",
+    "standard",
+    "excellent"
+  ],
+  "samples": 3000,
+  "train_samples": 2250,
+  "test_samples": 750,
+  "class_counts": {
+    "unstable": 1242,
+    "standard": 1041,
+    "excellent": 717
+  },
+  "accuracy": 0.924,
+  "macro_f1": 0.9208358959207713,
+  "baseline_accuracy": 0.4146666666666667,
+  "confusion_matrix": [
+    [
+      297,
+      14,
+      0
+    ],
+    [
+      12,
+      227,
+      21
+    ],
+    [
+      0,
+      10,
+      169
+    ]
+  ],
+  "classification_report": {
+    "unstable": {
+      "precision": 0.9611650485436893,
+      "recall": 0.954983922829582,
+      "f1-score": 0.9580645161290322,
+      "support": 311.0
+    },
+    "standard": {
+      "precision": 0.9043824701195219,
+      "recall": 0.8730769230769231,
+      "f1-score": 0.8884540117416829,
+      "support": 260.0
+    },
+    "excellent": {
+      "precision": 0.8894736842105263,
+      "recall": 0.9441340782122905,
+      "f1-score": 0.9159891598915989,
+      "support": 179.0
+    },
+    "accuracy": 0.924,
+    "macro avg": {
+      "precision": 0.9183404009579125,
+      "recall": 0.9240649747062651,
+      "f1-score": 0.9208358959207713,
+      "support": 750.0
+    },
+    "weighted avg": {
+      "precision": 0.924370082402463,
+      "recall": 0.924,
+      "f1-score": 0.9238908895860837,
+      "support": 750.0
+    }
+  },
+  "feature_importances": {
+    "temperature": 0.2962388041410009,
+    "concentration": 0.38210641278928603,
+    "stirs": 0.32165478306971307
+  },
+  "hyperparameters": {
+    "n_estimators": 120,
+    "max_depth": 12,
+    "min_samples_leaf": 2,
+    "class_weight": "balanced"
+  },
+  "sklearn_version": "1.8.0"
+}

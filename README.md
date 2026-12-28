@@ -73,3 +73,13 @@ Linux / macOS：
 ## 教學資料聲明
 
 這裡沒有現實煉金藥劑。所有參數、標籤與數據都是虛構的，僅用來示範監督式學習。train.py 使用非線性模擬規則產生標籤；app.py 不執行這些規則，實際使用已學會規律的模型進行推論。測試分數不代表現實藥品有效性，也不能推廣到真實化學問題。
+
+## V3 免喚醒版（static 分支）
+
+- 原始 main 分支與原 Python Web Service 保留。
+- 以 Render Static Site 部署此分支，Publish Directory 設為 `static`，Build Command 留空。
+- 本版不呼叫網路推論 API。Python/scikit-learn 訓練好的原始 RandomForestClassifier 共 120 棵樹，透過 `python export_static.py` 匯出分裂節點及原始葉節點機率。瀏覽器依模型節點逐一遍歷、平均樹的機率，以原始類別順序取最大值。
+- 原訓練、測試、資料集及 92.4% accuracy、92.08% macro-F1 不變。
+- 複現：`python train.py && python export_static.py && python tests/test_parity.py`。已對全部 143,289 組合法離散參數逐一比對 Python 與 JS，分類不一致 0，最大機率絕對誤差 0。
+- 本機預覽：`python -m http.server 8766 --directory static`，瀏覽 http://localhost:8766/ 。遊戲仍為虛構教學資料；非實際化學配方。
+- 新網址使用不同的瀏覽器 localStorage，舊網址的遊戲進度不會自動同步。

@@ -9,7 +9,7 @@ const CLUES={
 const DEFAULT={version:1,clues:{},unlocked:false,analyzed:false,affinity:0,records:[],ending:null,params:{temperature:55,concentration:40,stirs:12}};
 const STORAGE="whiteChalkAlchemy.v1";
 function loadState(){try{const s=JSON.parse(localStorage.getItem(STORAGE));if(s&&s.version===1&&s.records instanceof Array&&s.clues&&s.params) return {...structuredClone(DEFAULT),...s}}catch{} return structuredClone(DEFAULT)}
-let state=loadState(), busy=false, modelReady=false, metricsCache=null;
+let state=loadState(), busy=false, modelReady=false, metricsCache=null, predictLocal=null;
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch{}}
 function gain(n){state.affinity=Math.max(0,Math.min(100,state.affinity+n))}
 const qualityName=q=>QUALITY[q]||"未知";
@@ -38,7 +38,7 @@ function render(){
  $("inputs").disabled=!state.unlocked||!!state.ending||busy||!modelReady;
  $("submit").disabled=busy||!state.records.length||!!state.ending;
  $("download").disabled=!state.records.length;
- $("modelStatus").textContent=modelReady?"模型已載入": "模型連線中";
+ $("modelStatus").textContent=modelReady?"模型已載入": "載入模型中";
  for(const key of ["temperature","concentration","stirs"]){$(key).value=state.params[key];$(key+"Val").value=state.params[key]}
  $("records").innerHTML=state.records.length?state.records.map((r,i)=>'<tr><td>'+String(i+1).padStart(2,"0")+'</td><td>'+r.inputs.temperature+'</td><td>'+r.inputs.concentration+'%</td><td>'+r.inputs.stirs+'</td><td class="quality '+r.quality+'">'+qualityName(r.quality)+'</td><td>'+Math.round(r.probabilities[r.quality]*100)+'%</td></tr>').join(""):'<tr><td colspan="6">尚未進行實驗。</td></tr>';
  updateGuide();
@@ -92,11 +92,9 @@ function showPrediction(r){
 }
 $("brew").onclick=async()=>{
  if(busy||!state.unlocked||state.ending||!modelReady)return;
- busy=true;const inputs={...state.params};render();$("prediction").className="prediction";$("prediction").textContent="正在請 Python 模型進行推論……";animateAction("running",true);
+ busy=true;const inputs={...state.params};render();$("prediction").className="prediction";$("prediction").textContent="正在執行已訓練 Random Forest 推論……";animateAction("running",true);
  try{
- const response=await fetch("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(inputs)});
- if(!response.ok)throw Error("HTTP "+response.status);
- const r=await response.json();
+ const r=predictLocal(inputs);
  if(!Object.hasOwn(QUALITY,r.quality)||!r.probabilities||r.model!=="RandomForestClassifier")throw Error("模型回傳格式不符");
  // Repeated identical experiments are recorded but cannot farm affinity.
  if(!state.records.some(old=>Object.keys(inputs).every(k=>old.inputs[k]===inputs[k]))){
@@ -137,9 +135,9 @@ $("close-modal").onclick=()=>$("modal").close();
 $("about").onclick=async()=>{
  $("modal-title").textContent="這不是 if / else：AI 模型報告";$("modal-content").textContent="正在讀取訓練與測試報告……";$("modal").showModal();
  try{
- const m=metricsCache||await fetch("/api/metrics").then(r=>{if(!r.ok)throw Error(r.status);return r.json()});metricsCache=m;
+ const m=metricsCache||await fetch("./metrics.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json()});metricsCache=m;
  const pct=v=>(v*100).toFixed(1)+"%";
- $("modal-content").innerHTML='<p>Python / scikit-learn · 120 棵決策樹組成的 Random Forest 分類器。遊戲每次實驗透過 /api/predict 呼叫已訓練模型的 predict 與 predict_proba。</p><div class="metric-grid"><div>資料總數<b>'+m.samples+'</b></div><div>訓練 / 測試<b>'+m.train_samples+' / '+m.test_samples+'</b></div><div>測試準確率<b>'+pct(m.accuracy)+'</b></div><div>Macro-F1<b>'+pct(m.macro_f1)+'</b></div><div>多數類別基準<b>'+pct(m.baseline_accuracy)+'</b></div><div>模型樹數<b>'+m.hyperparameters.n_estimators+'</b></div></div><p>混淆矩陣（列為真實類別，欄為預測）</p><div class="table-wrap"><table><thead><tr><th>真實／預測</th>'+m.classes.map(k=>'<th>'+QUALITY[k]+'</th>').join("")+'</tr></thead><tbody>'+m.confusion_matrix.map((row,i)=>'<tr><th>'+QUALITY[m.classes[i]]+'</th>'+row.map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="small">注意：標籤由教學用虛構規則產生。測試資料未參與訓練，這些分數只代表模型在虛構資料分布的表現，不能當成現實藥劑的有效性。</p>';
+ $("modal-content").innerHTML='<p>Python / scikit-learn · 120 棵決策樹組成的 Random Forest 分類器。使用 Python 訓練及測試後，匯出完整 120 棵樹的分裂節點與葉節點機率；瀏覽器逐棵遍歷、平均類別機率並選出品質，無需伺服器推論或等待主機喚醒。</p><div class="metric-grid"><div>資料總數<b>'+m.samples+'</b></div><div>訓練 / 測試<b>'+m.train_samples+' / '+m.test_samples+'</b></div><div>測試準確率<b>'+pct(m.accuracy)+'</b></div><div>Macro-F1<b>'+pct(m.macro_f1)+'</b></div><div>多數類別基準<b>'+pct(m.baseline_accuracy)+'</b></div><div>模型樹數<b>'+m.hyperparameters.n_estimators+'</b></div></div><p>混淆矩陣（列為真實類別，欄為預測）</p><div class="table-wrap"><table><thead><tr><th>真實／預測</th>'+m.classes.map(k=>'<th>'+QUALITY[k]+'</th>').join("")+'</tr></thead><tbody>'+m.confusion_matrix.map((row,i)=>'<tr><th>'+QUALITY[m.classes[i]]+'</th>'+row.map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table></div><p class="small">注意：標籤由教學用虛構規則產生。測試資料未參與訓練，這些分數只代表模型在虛構資料分布的表現，不能當成現實藥劑的有效性。</p>';
  }catch(e){$("modal-content").textContent="模型報告暫時無法載入，請稍後重試。"}
 };
 // Animation code: exact 12/20 atlas and recovered GIF frame timings.
@@ -168,8 +166,8 @@ function frame(now){
  $("scene").addEventListener("pointermove",e=>{const r=canvas.getBoundingClientRect();const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height*.46);
  if(Math.hypot(dx,dy)>12){look=(Math.round((Math.atan2(dx,-dy)*180/Math.PI+360)%360/22.5))%16;pointerAt=performance.now()}else look=null});
  $("scene").addEventListener("pointerleave",()=>{look=null});
-Promise.all([fetch("/static/animations.json").then(r=>r.json()),new Promise((resolve,reject)=>{atlas.onload=resolve;atlas.onerror=reject;atlas.src="/static/albedo.png"})]).then(([c])=>{config=c;animateAction("idle");requestAnimationFrame(frame)}).catch(e=>{console.error(e);$("spriteState").textContent="素材載入失敗"});
-async function health(){try{const r=await fetch("/health");const data=await r.json();modelReady=r.ok&&data.model==="RandomForestClassifier";render();if(!modelReady)setTimeout(health,2500)}catch{setTimeout(health,2500)}}
+Promise.all([fetch("./animations.json").then(r=>r.json()),new Promise((resolve,reject)=>{atlas.onload=resolve;atlas.onerror=reject;atlas.src="./albedo.png"})]).then(([c])=>{config=c;animateAction("idle");requestAnimationFrame(frame)}).catch(e=>{console.error(e);$("spriteState").textContent="素材載入失敗"});
+async function health(){try{predictLocal=await AlchemyForest.load();modelReady=true;render()}catch(e){console.error(e);$("modelStatus").textContent="模型載入失敗，請重新整理";}}
 render();showPrediction(state.records.at(-1));
 if(state.ending)showEnding();else if(state.unlocked){speech("繼續委託","阿貝多","<p>「歡迎回來。研究數據已取回，實驗可以繼續了。」</p><button class='primary' id='resumeBench'>繼續煉金</button>");$("resumeBench").onclick=showBench}else intro();
 health();
