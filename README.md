@@ -4,6 +4,17 @@ AI 課程期末實作｜2D 像素探索 RPG × Random Forest 分類｜繁體中�
 
 一個單場景、約 3–8 分鐘的遊戲。西風騎士團委託阿貝多製作支援騎士訓練與作戰的虛構煉金藥劑。玩家作為實驗助手，找出可莉的密碼、讀取研究數據、分析參數，透過已訓練的 AI 模型完成實驗。
 
+## Portfolio｜技術摘要
+
+- **Full-stack AI application:** HTML/CSS/JavaScript frontend with a Python FastAPI backend, same-origin API integration and Render deployment configuration.
+- **ML pipeline:** 3,000 synthetic educational samples, stratified train/test split (2,250/750), scikit-learn RandomForestClassifier, serialized model artifact and inference probabilities.
+- **Evaluation:** recorded test accuracy 92.4% and Macro-F1 0.921 on the synthetic held-out dataset; not evidence of real-world chemical effectiveness.
+- **API:** `GET /health`, `GET /api/metrics`, `POST /api/predict`; Pydantic validates input types and ranges.
+- **Testing:** API tests, JavaScript game-logic tests and browser integration tests; see [測試報告](docs/測試報告.md) for the recorded results.
+- **UX/data:** responsive layout, sprite animation, localStorage persistence and CSV export.
+
+本作可作為 AI 應用整合、模型訓練與部署、API 設計及軟體驗證的課程作品。現有原始碼 repository 為私人；公開展示前仍需確認素材使用權限。
+
 ## 先玩起來（Windows、macOS 或 Linux）
 
 先解壓縮完整資料夾，請用 Python 3.12。不要直接雙擊 index.html，因為遊戲需要 Python 後端。
@@ -68,7 +79,7 @@ Linux / macOS：
 官方部署說明：https://render.com/docs/deploy-fastapi
 免費方案限制：https://render.com/docs/free
 
-請先確認公開展示權限：本作是非官方同人課程實作，原神角色與世界觀屬於原權利人。原圖與生成像素寵物出自使用者的 12/20 私人製作紀錄。私人 GitHub repo 不代表 Render 網站本身一定是私人的；若要公開上線，請先確認使用範圍。此交付是可部署的程式碼，並非已發佈到外部網站。
+請先確認公開展示權限：本作是非官方同人課程實作，原神角色與世界觀屬於原權利人。原圖與生成像素寵物出自使用者的 12/20 私人製作紀錄。私人 GitHub repo 不代表 Render 網站本身一定是私人的；若要公開上線，請先確認使用範圍。上述為原始交付的部署說明；目前 GitHub repository 已建立，外部網站的即時可用性與公開展示權限未於本次文件整理中驗證。
 
 ## 教學資料聲明
 
